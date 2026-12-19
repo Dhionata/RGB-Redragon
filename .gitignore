@@ -10,3 +10,4 @@ build/
 *.lnk
 .venv/
 env/
+new_version.txt

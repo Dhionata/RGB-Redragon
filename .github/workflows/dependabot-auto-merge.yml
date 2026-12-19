@@ -1,0 +1,107 @@
+name: Dependabot Auto-Merge
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: dependabot-auto-merge
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+  id-token: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  auto-merge:
+    name: Auto-Merge Verified Dependabot PRs
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
+      runtime_changed: ${{ steps.merge.outputs.runtime_changed }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Auto-Merge Verified Dependabot PRs
+        id: merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          REQUIRED_CHECKS: >-
+            Test (ubuntu-latest - Python 3.10),
+            Test (ubuntu-latest - Python 3.11),
+            Test (ubuntu-latest - Python 3.12),
+            Test (windows-latest - Python 3.10),
+            Test (windows-latest - Python 3.11),
+            Test (windows-latest - Python 3.12)
+          RUNTIME_FILES: requirements.txt,pyproject.toml
+        run: python .github/scripts/auto-merge-dependabot.py
+
+  bump-and-tag:
+    name: Bump Version (x.y.z.h) and Tag
+    needs: auto-merge
+    if: needs.auto-merge.outputs.runtime_changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_tag: ${{ steps.tag.outputs.release_tag }}
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Calculate Version, Commit and Tag
+        id: tag
+        run: |
+          python .github/scripts/bump-pyproject-version.py
+          VERSION=$(cat new_version.txt)
+          TAG="v${VERSION}"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add pyproject.toml
+          git commit -m "chore(release): bump version to ${VERSION} [skip ci]"
+          git pull origin main --rebase --autostash
+          git push origin HEAD:main
+          git tag "${TAG}"
+          git push origin "${TAG}"
+          echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: bump-and-tag
+    if: needs.bump-and-tag.outputs.release_tag != ''
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+    uses: ./.github/workflows/release.yml
+    with:
+      release_tag: ${{ needs.bump-and-tag.outputs.release_tag }}
+    secrets: inherit
