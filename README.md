@@ -162,7 +162,7 @@ For day-to-day execution directly from Python source:
 
 ### 🔐 Release Integrity & Code Signing
 Official builds published on [**GitHub Releases**](https://github.com/Dhionata/RGB-Redragon/releases/latest) include:
-- **Authenticode Code Signing** via **SignPath Foundation** (`FlowersBlooming_Setup.exe`).
+- **Authenticode Code Signing:** Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) (`FlowersBlooming_Setup.exe` — see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)).
 - **BLAKE3** integrity table in the Release Notes + native **SHA-256** checksums in GitHub Release **Assets**.
 - **SLSA / Sigstore Provenance** verifiable via GitHub CLI:
   ```bash
