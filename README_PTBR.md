@@ -156,9 +156,18 @@ dist/FlowersBlooming_Portable.zip
 
 ### Opção 3: Execução Silenciosa em 1 Clique (Zero Janela de Terminal)
 Para uso diário e desenvolvimento direto a partir do código-fonte Python:
-- **[`run_gui.vbs`](file:///C:/Users/xiyun/Documents/Projetos/Python/openrgb_flowers_blooming/run_gui.vbs)**: Inicializador VBScript 100% silencioso que inicia o painel gráfico via `pythonw.exe` **sem abrir ou manter nenhuma janela preta de console/CMD**.
-- **[`run_gui.bat`](file:///C:/Users/xiyun/Documents/Projetos/Python/openrgb_flowers_blooming/run_gui.bat)**: Script batch que inicia o aplicativo em segundo plano e fecha o CMD imediatamente.
-- **[`criar_atalho.vbs`](file:///C:/Users/xiyun/Documents/Projetos/Python/openrgb_flowers_blooming/criar_atalho.vbs)**: Cria na sua Área de Trabalho o atalho oficial do aplicativo configurado com o ícone oficial floral/RGB (`assets/icon.ico`).
+- **[`run_gui.vbs`](run_gui.vbs)**: Inicializador VBScript 100% silencioso que inicia o painel gráfico via `pythonw.exe` **sem abrir ou manter nenhuma janela preta de console/CMD**.
+- **[`run_gui.bat`](run_gui.bat)**: Script batch que inicia o aplicativo em segundo plano e fecha o CMD imediatamente.
+- **[`criar_atalho.vbs`](criar_atalho.vbs)**: Cria na sua Área de Trabalho o atalho oficial do aplicativo configurado com o ícone oficial floral/RGB (`assets/icon.ico`).
+
+### 🔐 Integridade das Releases e Assinatura de Código
+Os builds oficiais publicados em [**GitHub Releases**](https://github.com/Dhionata/RGB-Redragon/releases/latest) contam com:
+- **Assinatura de Código Authenticode** via **SignPath Foundation** (`FlowersBlooming_Setup.exe`).
+- Tabela **BLAKE3** nas notas da Release + hashes **SHA-256** nativos na seção **Assets** do GitHub.
+- **Proveniência verificável (SLSA / Sigstore)** via GitHub CLI:
+  ```bash
+  gh attestation verify FlowersBlooming_Setup.exe --owner Dhionata
+  ```
 
 ---
 
@@ -302,7 +311,7 @@ python build_nuitka.py --standalone
 python build_nuitka.py
 ```
 
-Ou simplesmente dê um duplo clique no arquivo [`gerar_executavel.bat`](file:///gerar_executavel.bat), que apresenta um menu interativo para escolher o formato desejado.
+Ou simplesmente dê um duplo clique no arquivo [`gerar_executavel.bat`](gerar_executavel.bat), que apresenta um menu interativo para escolher o formato desejado.
 
 ### 🌸 Minimização para a Bandeja do Windows (System Tray)
 - Ao clicar no botão **Minimizar (`_`)** ou no botão **Fechar (`X`)**, a janela do aplicativo é ocultada da tela e da barra de tarefas, ficando ativa na **Área de Notificação (Bandeja)** do Windows ao lado do relógio.
@@ -319,11 +328,11 @@ O projeto foi construído seguindo rigorosamente os princípios de Clean Archite
 
 - **Single Responsibility Principle (SRP)**:
   Cada classe possui uma única e estrita responsabilidade em arquivo isolado:
-  - Motores de iluminação: [`BloomingEngine`](file:///src/openrgb_flowers/effects/blooming_engine.py), [`RandomBlendEngine`](file:///src/openrgb_flowers/effects/random_blend_engine.py).
-  - Transmissores de hardware: [`RedragonK556Transmitter`](file:///src/openrgb_flowers/hardware/redragon_k556_transmitter.py), [`OpenRGBTransmitter`](file:///src/openrgb_flowers/hardware/openrgb_transmitter.py), [`MockTransmitter`](file:///src/openrgb_flowers/hardware/mock_transmitter.py).
-  - Serviços de persistência e sistema operacional: [`ConfigStorageService`](file:///src/openrgb_flowers/service/config_storage_service.py), [`WindowsStartupService`](file:///src/openrgb_flowers/service/windows_startup_service.py).
-  - Bandeja do sistema operacional: [`SystemTrayManager`](file:///src/openrgb_flowers/gui/system_tray.py).
-  - Geometria e matemática: [`FlowerGeometry`](file:///src/openrgb_flowers/effects/flower_geometry.py), [`FastColorMath`](file:///src/openrgb_flowers/math/fast_color_math.py).
+  - Motores de iluminação: [`BloomingEngine`](src/openrgb_flowers/effects/blooming_engine.py), [`RandomBlendEngine`](src/openrgb_flowers/effects/random_blend_engine.py).
+  - Transmissores de hardware: [`RedragonK556Transmitter`](src/openrgb_flowers/hardware/redragon_k556_transmitter.py), [`OpenRGBTransmitter`](src/openrgb_flowers/hardware/openrgb_transmitter.py), [`MockTransmitter`](src/openrgb_flowers/hardware/mock_transmitter.py).
+  - Serviços de persistência e sistema operacional: [`ConfigStorageService`](src/openrgb_flowers/service/config_storage_service.py), [`WindowsStartupService`](src/openrgb_flowers/service/windows_startup_service.py).
+  - Bandeja do sistema operacional: [`SystemTrayManager`](src/openrgb_flowers/gui/system_tray.py).
+  - Geometria e matemática: [`FlowerGeometry`](src/openrgb_flowers/effects/flower_geometry.py), [`FastColorMath`](src/openrgb_flowers/math/fast_color_math.py).
 - **Open/Closed Principle (OCP)**:
   Novas paletas e novos efeitos são registrados dinamicamente via `PaletteRegistry` e `EffectEngineFactory` sem necessidade de alterar as classes consumidoras.
 - **Liskov Substitution Principle (LSP)**:

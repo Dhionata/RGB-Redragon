@@ -156,9 +156,18 @@ dist/FlowersBlooming_Portable.zip
 
 ### Option 3: Silent 1-Click Execution (Zero Console Window)
 For day-to-day execution directly from Python source:
-- **[`run_gui.vbs`](file:///C:/Users/xiyun/Documents/Projetos/Python/openrgb_flowers_blooming/run_gui.vbs)**: 100% silent VBScript launcher that opens the GUI dashboard via `pythonw.exe` **without ever opening or keeping any black cmd/terminal window**.
-- **[`run_gui.bat`](file:///C:/Users/xiyun/Documents/Projetos/Python/openrgb_flowers_blooming/run_gui.bat)**: Batch script running detached via `pythonw.exe` and instantly closing the console.
-- **[`criar_atalho.vbs`](file:///C:/Users/xiyun/Documents/Projetos/Python/openrgb_flowers_blooming/criar_atalho.vbs)**: Automatically creates a clean Desktop shortcut configured with the official project floral/RGB icon (`assets/icon.ico`).
+- **[`run_gui.vbs`](run_gui.vbs)**: 100% silent VBScript launcher that opens the GUI dashboard via `pythonw.exe` **without ever opening or keeping any black cmd/terminal window**.
+- **[`run_gui.bat`](run_gui.bat)**: Batch script running detached via `pythonw.exe` and instantly closing the console.
+- **[`criar_atalho.vbs`](criar_atalho.vbs)**: Automatically creates a clean Desktop shortcut configured with the official project floral/RGB icon (`assets/icon.ico`).
+
+### 🔐 Release Integrity & Code Signing
+Official builds published on [**GitHub Releases**](https://github.com/Dhionata/RGB-Redragon/releases/latest) include:
+- **Authenticode Code Signing** via **SignPath Foundation** (`FlowersBlooming_Setup.exe`).
+- **BLAKE3** integrity table in the Release Notes + native **SHA-256** checksums in GitHub Release **Assets**.
+- **SLSA / Sigstore Provenance** verifiable via GitHub CLI:
+  ```bash
+  gh attestation verify FlowersBlooming_Setup.exe --owner Dhionata
+  ```
 
 ---
 
@@ -302,7 +311,7 @@ python build_nuitka.py --standalone
 python build_nuitka.py
 ```
 
-Alternatively, double-click [`gerar_executavel.bat`](file:///gerar_executavel.bat) to launch the interactive build menu.
+Alternatively, double-click [`gerar_executavel.bat`](gerar_executavel.bat) to launch the interactive build menu.
 
 ### 🌸 Windows System Tray Minimization
 - Clicking **Minimize (`_`)** or **Close (`X`)** hides the window from the screen and taskbar, keeping it active in the **Windows Notification Area (System Tray)** next to the clock.
@@ -319,11 +328,11 @@ The codebase strictly adheres to Clean Architecture and software design best pra
 
 - **Single Responsibility Principle (SRP)**:
   Each class is dedicated to one responsibility in an isolated file:
-  - Lighting engines: [`BloomingEngine`](file:///src/openrgb_flowers/effects/blooming_engine.py), [`RandomBlendEngine`](file:///src/openrgb_flowers/effects/random_blend_engine.py).
-  - Hardware transmitters: [`RedragonK556Transmitter`](file:///src/openrgb_flowers/hardware/redragon_k556_transmitter.py), [`OpenRGBTransmitter`](file:///src/openrgb_flowers/hardware/openrgb_transmitter.py), [`MockTransmitter`](file:///src/openrgb_flowers/hardware/mock_transmitter.py).
-  - Services: [`ConfigStorageService`](file:///src/openrgb_flowers/service/config_storage_service.py), [`WindowsStartupService`](file:///src/openrgb_flowers/service/windows_startup_service.py).
-  - System tray: [`SystemTrayManager`](file:///src/openrgb_flowers/gui/system_tray.py).
-  - Math & Geometry: [`FlowerGeometry`](file:///src/openrgb_flowers/effects/flower_geometry.py), [`FastColorMath`](file:///src/openrgb_flowers/math/fast_color_math.py).
+  - Lighting engines: [`BloomingEngine`](src/openrgb_flowers/effects/blooming_engine.py), [`RandomBlendEngine`](src/openrgb_flowers/effects/random_blend_engine.py).
+  - Hardware transmitters: [`RedragonK556Transmitter`](src/openrgb_flowers/hardware/redragon_k556_transmitter.py), [`OpenRGBTransmitter`](src/openrgb_flowers/hardware/openrgb_transmitter.py), [`MockTransmitter`](src/openrgb_flowers/hardware/mock_transmitter.py).
+  - Services: [`ConfigStorageService`](src/openrgb_flowers/service/config_storage_service.py), [`WindowsStartupService`](src/openrgb_flowers/service/windows_startup_service.py).
+  - System tray: [`SystemTrayManager`](src/openrgb_flowers/gui/system_tray.py).
+  - Math & Geometry: [`FlowerGeometry`](src/openrgb_flowers/effects/flower_geometry.py), [`FastColorMath`](src/openrgb_flowers/math/fast_color_math.py).
 - **Open/Closed Principle (OCP)**:
   New palettes and engines register dynamically via `PaletteRegistry` and `EffectEngineFactory` without modifying existing core code.
 - **Liskov Substitution Principle (LSP)**:
