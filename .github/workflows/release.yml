@@ -19,6 +19,10 @@ permissions:
   contents: write
   actions: read
   id-token: write
+  attestations: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
   build-and-sign:
@@ -49,10 +53,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
           pip install -r requirements.txt
+          pip install blake3
           pip install -e .[dev]
 
       - name: Run Test Suite
         run: |
+          python .github/scripts/test_auto_merge_dependabot.py -v
+          python .github/scripts/test_bump_pyproject_version.py -v
+          python .github/scripts/test_append_blake3_notes.py -v
           python -m pytest tests --verbose
 
       - name: Compile Standalone with Nuitka (C++)
@@ -117,15 +125,36 @@ jobs:
             throw "Signed binary was not found in dist/signed directory."
           }
 
-      - name: Generate Checksums (SHA-256)
+      - name: Generate Release Notes and BLAKE3 Integrity Table
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          Set-Location dist
-          $hashes = Get-FileHash -Algorithm SHA256 FlowersBlooming_Setup.exe, FlowersBlooming_Portable.zip | ForEach-Object {
-            "$($_.Hash.ToLower())  $($_.Path | Split-Path -Leaf)"
+          $tagName = '${{ inputs.release_tag }}'
+          if ([string]::IsNullOrWhiteSpace($tagName) -and '${{ github.ref }}'.StartsWith('refs/tags/')) {
+            $tagName = '${{ github.ref_name }}'
           }
-          $hashes | Out-File -Encoding utf8 SHA256SUMS.txt
-          Get-Content SHA256SUMS.txt
+
+          $notesFile = 'release_notes.md'
+          if (Test-Path $notesFile) { Remove-Item $notesFile -Force }
+
+          if (-not [string]::IsNullOrWhiteSpace($tagName)) {
+            $generatedLines = gh api "repos/${{ github.repository }}/releases/generate-notes" -f "tag_name=$tagName" --jq .body 2>$null
+            if ($LASTEXITCODE -eq 0 -and $generatedLines) {
+              $generatedText = ($generatedLines -join "`n").Trim()
+              if (-not [string]::IsNullOrWhiteSpace($generatedText)) {
+                [System.IO.File]::WriteAllText($notesFile, "$generatedText`n", (New-Object System.Text.UTF8Encoding($false)))
+              }
+            }
+          }
+
+          python .github/scripts/append-blake3-notes.py `
+            --notes-file $notesFile `
+            --owner "${{ github.repository_owner }}" `
+            --is-private "${{ github.event.repository.private }}" `
+            dist/FlowersBlooming_Setup.exe `
+            dist/FlowersBlooming_Portable.zip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v7
@@ -134,7 +163,7 @@ jobs:
           path: |
             dist/FlowersBlooming_Setup.exe
             dist/FlowersBlooming_Portable.zip
-            dist/SHA256SUMS.txt
+            release_notes.md
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
@@ -144,8 +173,15 @@ jobs:
           name: OpenRGB Flowers Blooming ${{ inputs.release_tag != '' && inputs.release_tag || github.ref_name }}
           draft: false
           prerelease: false
-          generate_release_notes: true
+          body_path: release_notes.md
           files: |
             dist/FlowersBlooming_Setup.exe
             dist/FlowersBlooming_Portable.zip
-            dist/SHA256SUMS.txt
+
+      - name: Generate Artifact Attestations (SLSA / Sigstore)
+        if: (startsWith(github.ref, 'refs/tags/') || inputs.release_tag != '') && github.event.repository.private == false
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/FlowersBlooming_Setup.exe
+            dist/FlowersBlooming_Portable.zip

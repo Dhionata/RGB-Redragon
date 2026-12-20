@@ -11,10 +11,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
-  actions: read
-  id-token: write
+  contents: read
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
@@ -27,6 +24,9 @@ jobs:
       (github.event.workflow_run.event == 'pull_request' &&
        github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     outputs:
       merged: ${{ steps.merge.outputs.merged }}
       runtime_changed: ${{ steps.merge.outputs.runtime_changed }}
@@ -101,6 +101,7 @@ jobs:
       contents: write
       actions: read
       id-token: write
+      attestations: write
     uses: ./.github/workflows/release.yml
     with:
       release_tag: ${{ needs.bump-and-tag.outputs.release_tag }}
