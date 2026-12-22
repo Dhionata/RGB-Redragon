@@ -160,9 +160,8 @@ For day-to-day execution directly from Python source:
 - **[`run_gui.bat`](run_gui.bat)**: Batch script running detached via `pythonw.exe` and instantly closing the console.
 - **[`criar_atalho.vbs`](criar_atalho.vbs)**: Automatically creates a clean Desktop shortcut configured with the official project floral/RGB icon (`assets/icon.ico`).
 
-### 🔐 Release Integrity & Code Signing
+### 🔐 Release Integrity
 Official builds published on [**GitHub Releases**](https://github.com/Dhionata/RGB-Redragon/releases/latest) include:
-- **Authenticode Code Signing:** Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) (`FlowersBlooming_Setup.exe` — see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)).
 - **BLAKE3** integrity table in the Release Notes + native **SHA-256** checksums in GitHub Release **Assets**.
 - **SLSA / Sigstore Provenance** verifiable via GitHub CLI:
   ```bash

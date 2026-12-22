@@ -13,14 +13,13 @@ Security fixes and dependency updates are continuously applied to the **latest r
 
 Official Windows releases (`FlowersBlooming_Setup.exe` and `FlowersBlooming_Portable.zip`) are built exclusively via **GitHub Actions** and include multi-layer verification:
 
-1. **Authenticode Code Signing (SignPath Foundation):** verify the digital signature on `FlowersBlooming_Setup.exe` via Windows File Properties → *Digital Signatures* (or `Get-AuthenticodeSignature`).
-2. **GitHub Artifact Attestations (SLSA / Sigstore):**
+1. **GitHub Artifact Attestations (SLSA / Sigstore):**
    ```bash
    gh attestation verify FlowersBlooming_Setup.exe --owner Dhionata
    gh attestation verify FlowersBlooming_Portable.zip --owner Dhionata
    ```
-3. **BLAKE3 Digest:** published in the integrity table inside each GitHub Release description.
-4. **SHA-256 Digest:** displayed natively by GitHub in the release **Assets** list.
+2. **BLAKE3 Digest:** published in the integrity table inside each GitHub Release description.
+3. **SHA-256 Digest:** displayed natively by GitHub in the release **Assets** list.
 
 ## Reporting a Vulnerability
 

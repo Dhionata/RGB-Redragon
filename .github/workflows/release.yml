@@ -1,4 +1,4 @@
-name: Release and Code Signing
+name: Release
 
 on:
   push:
@@ -26,7 +26,7 @@ env:
 
 jobs:
   build-and-sign:
-    name: Build & Sign Windows Release
+    name: Build Windows Release
     runs-on: windows-latest
 
     steps:
@@ -70,60 +70,6 @@ jobs:
       - name: Build Inno Setup Installer
         run: |
           python build_installer.py --skip-nuitka
-
-      - name: Check SignPath Credentials
-        id: signpath-check
-        shell: bash
-        env:
-          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-          SIGNPATH_ORGANIZATION_ID: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
-          SIGNPATH_PROJECT_SLUG: ${{ secrets.SIGNPATH_PROJECT_SLUG }}
-          SIGNPATH_SIGNING_POLICY_SLUG: ${{ secrets.SIGNPATH_SIGNING_POLICY_SLUG }}
-        run: |
-          if [ -n "$SIGNPATH_API_TOKEN" ] && [ -n "$SIGNPATH_ORGANIZATION_ID" ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-            echo "project_slug=${SIGNPATH_PROJECT_SLUG:-openrgb-flowers-blooming}" >> "$GITHUB_OUTPUT"
-            echo "policy_slug=${SIGNPATH_SIGNING_POLICY_SLUG:-release-signing}" >> "$GITHUB_OUTPUT"
-            echo "SignPath credentials detected. Code signing is ENABLED."
-          else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::SignPath credentials (SIGNPATH_API_TOKEN / SIGNPATH_ORGANIZATION_ID) not configured. Proceeding with unsigned installer."
-          fi
-
-      - name: Upload Unsigned Installer for SignPath
-        if: steps.signpath-check.outputs.configured == 'true'
-        id: upload-unsigned-installer
-        uses: actions/upload-artifact@v7
-        with:
-          name: unsigned-installer
-          path: dist/FlowersBlooming_Setup.exe
-          if-no-files-found: error
-
-      - name: Submit Signing Request to SignPath Foundation
-        if: steps.signpath-check.outputs.configured == 'true'
-        uses: signpath/github-action-submit-signing-request@v2
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ steps.signpath-check.outputs.project_slug }}
-          signing-policy-slug: ${{ steps.signpath-check.outputs.policy_slug }}
-          github-artifact-id: ${{ steps.upload-unsigned-installer.outputs.artifact-id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          wait-for-completion: true
-          output-artifact-directory: 'dist/signed'
-
-      - name: Replace Installer with Signed Binary
-        if: steps.signpath-check.outputs.configured == 'true'
-        shell: pwsh
-        run: |
-          $signedExe = Get-ChildItem -Path "dist/signed" -Filter "*.exe" -Recurse | Select-Object -First 1
-          if ($signedExe) {
-            Write-Host "Found signed binary: $($signedExe.FullName)"
-            Copy-Item -Path $signedExe.FullName -Destination "dist/FlowersBlooming_Setup.exe" -Force
-            Write-Host "Successfully replaced dist/FlowersBlooming_Setup.exe with signed binary."
-          } else {
-            throw "Signed binary was not found in dist/signed directory."
-          }
 
       - name: Generate Release Notes and BLAKE3 Integrity Table
         shell: pwsh

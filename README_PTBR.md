@@ -160,9 +160,8 @@ Para uso diário e desenvolvimento direto a partir do código-fonte Python:
 - **[`run_gui.bat`](run_gui.bat)**: Script batch que inicia o aplicativo em segundo plano e fecha o CMD imediatamente.
 - **[`criar_atalho.vbs`](criar_atalho.vbs)**: Cria na sua Área de Trabalho o atalho oficial do aplicativo configurado com o ícone oficial floral/RGB (`assets/icon.ico`).
 
-### 🔐 Integridade das Releases e Assinatura de Código
+### 🔐 Integridade das Releases
 Os builds oficiais publicados em [**GitHub Releases**](https://github.com/Dhionata/RGB-Redragon/releases/latest) contam com:
-- **Assinatura de Código Authenticode** via **SignPath Foundation** (`FlowersBlooming_Setup.exe`).
 - Tabela **BLAKE3** nas notas da Release + hashes **SHA-256** nativos na seção **Assets** do GitHub.
 - **Proveniência verificável (SLSA / Sigstore)** via GitHub CLI:
   ```bash
